@@ -132,29 +132,33 @@ class SoundPlaybackServiceTest {
     setUpServiceAndController()
     verify(exactly = 1) {
       anyConstructed<SoundPlayerManager>().setPremiumSegmentsEnabled(false)
-      anyConstructed<SoundDataSourceFactory>() setProperty "enableDownloadedSounds" value false
       anyConstructed<SoundPlayerManager>().setAudioBitrate(SettingsRepository.FREE_AUDIO_QUALITY.bitrate)
+    }
+
+    // The download feature is always enabled in this fork.
+    verify(atLeast = 1) {
+      anyConstructed<SoundDataSourceFactory>() setProperty "enableDownloadedSounds" value true
+    }
+
+    verify(exactly = 0) {
+      anyConstructed<SoundDataSourceFactory>() setProperty "enableDownloadedSounds" value false
     }
 
     isSubscribedStateFlow.value = true
     verify(exactly = 1) {
       anyConstructed<SoundPlayerManager>().setPremiumSegmentsEnabled(true)
-      anyConstructed<SoundDataSourceFactory>() setProperty "enableDownloadedSounds" value true
       anyConstructed<SoundPlayerManager>().setAudioBitrate(AudioQuality.HIGH.bitrate)
     }
   }
 
   @Test
   fun service_audioFocusManagement() {
-    val ignoreAudioFocusStateFlow = MutableStateFlow(false)
-    every { settingsRepositoryMock.shouldIgnoreAudioFocusChangesAsFlow() } returns ignoreAudioFocusStateFlow
     every { anyConstructed<AudioFocusManager>().setDisabled(any()) } returns Unit
 
     setUpServiceAndController()
-    verify(exactly = 1) { anyConstructed<AudioFocusManager>().setDisabled(false) }
-
-    ignoreAudioFocusStateFlow.value = true
+    // Audio focus is never requested in this fork so that playback can continue alongside other apps.
     verify(exactly = 1) { anyConstructed<AudioFocusManager>().setDisabled(true) }
+    verify(exactly = 0) { anyConstructed<AudioFocusManager>().setDisabled(false) }
   }
 
   @Test
