@@ -26,7 +26,6 @@ import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
 import com.github.ashutoshgngwr.noice.models.Profile
 import com.github.ashutoshgngwr.noice.repository.AccountRepository
 import com.github.ashutoshgngwr.noice.repository.Resource
-import com.github.ashutoshgngwr.noice.repository.SubscriptionRepository
 import com.github.ashutoshgngwr.noice.repository.errors.NetworkError
 import com.github.ashutoshgngwr.noice.repository.errors.NotSignedInError
 import dagger.hilt.android.AndroidEntryPoint
@@ -151,13 +150,9 @@ class AccountFragment : Fragment() {
 @HiltViewModel
 class AccountViewModel @Inject constructor(
   private val accountRepository: AccountRepository,
-  subscriptionRepository: SubscriptionRepository,
 ) : ViewModel() {
 
   val isSignedIn = accountRepository.isSignedIn()
-    .stateIn(viewModelScope, SharingStarted.Eagerly, true)
-
-  val isSubscribed = subscriptionRepository.isSubscribed()
     .stateIn(viewModelScope, SharingStarted.Eagerly, true)
 
   private val profileResource = MutableSharedFlow<Resource<Profile>>()

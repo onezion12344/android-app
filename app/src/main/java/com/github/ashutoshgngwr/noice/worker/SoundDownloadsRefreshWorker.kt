@@ -31,15 +31,12 @@ import com.github.ashutoshgngwr.noice.models.SoundDownloadMetadata
 import com.github.ashutoshgngwr.noice.repository.Resource
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import com.github.ashutoshgngwr.noice.repository.SoundRepository
-import com.github.ashutoshgngwr.noice.repository.SubscriptionRepository
-import com.github.ashutoshgngwr.noice.repository.errors.SubscriptionNotFoundError
 import com.github.ashutoshgngwr.noice.service.SoundDownloadService
 import com.google.gson.Gson
 import dagger.assisted.Assisted
 import dagger.assisted.AssistedInject
 import kotlinx.coroutines.flow.lastOrNull
 import kotlinx.coroutines.withContext
-import retrofit2.HttpException
 import java.util.concurrent.TimeUnit
 
 /**
@@ -58,9 +55,7 @@ import java.util.concurrent.TimeUnit
 class SoundDownloadsRefreshWorker @AssistedInject constructor(
   @Assisted private val context: Context,
   @Assisted params: WorkerParameters,
-  private val subscriptionRepository: SubscriptionRepository,
   private val soundRepository: SoundRepository,
-  private val settingsRepository: SettingsRepository,
   private val downloadIndex: DownloadIndex,
   private val gson: Gson,
   private val appDispatchers: AppDispatchers,
@@ -68,17 +63,6 @@ class SoundDownloadsRefreshWorker @AssistedInject constructor(
 ) : CoroutineWorker(context, params) {
 
   override suspend fun doWork(): Result {
-    try {
-      // ensure that user has an active subscription or return with success.
-      if (!hasSubscription()) {
-        Log.i(LOG_TAG, "doWork: user doesn't have an active subscription")
-        return Result.success()
-      }
-    } catch (e: Throwable) {
-      Log.e(LOG_TAG, "doWork: failed to check user's subscription status", e)
-      return Result.retry()
-    }
-
     try {
       setForeground(getForegroundInfo())
     } catch (e: Throwable) {
@@ -91,10 +75,12 @@ class SoundDownloadsRefreshWorker @AssistedInject constructor(
       .getStringSet(PREF_DOWNLOADED_SOUND_IDS, emptySet()) ?: return Result.failure()
 
     val segmentPathsToSoundIds = mutableMapOf<String, String>()
-    val audioBitrate = settingsRepository.getAudioQuality().bitrate
+    // Only the low bitrate and free segments are publicly accessible without a subscription.
+    val audioBitrate = SettingsRepository.FREE_AUDIO_QUALITY.bitrate
     soundIds.forEach { soundId ->
       try {
         getSound(soundId).segments
+          .filter { it.isFree }
           .forEach { segmentPathsToSoundIds[it.path(audioBitrate)] = soundId }
       } catch (e: Throwable) {
         Log.e(LOG_TAG, "doWork: failed to retrieve sound $soundId", e)
@@ -162,16 +148,6 @@ class SoundDownloadsRefreshWorker @AssistedInject constructor(
       notificationManager.refreshWorkerNotification,
       ServiceInfo.FOREGROUND_SERVICE_TYPE_DATA_SYNC,
     )
-  }
-
-  private suspend fun hasSubscription(): Boolean {
-    val resource = subscriptionRepository.getActive().lastOrNull()
-    return when {
-      resource is Resource.Success && resource.data != null -> true
-      resource?.error is SubscriptionNotFoundError -> false
-      resource?.error is HttpException && resource.error.code() == 401 -> false
-      else -> throw resource?.error ?: Exception("Resource is not Success and error was null")
-    }
   }
 
   private suspend fun getSound(soundId: String): Sound {

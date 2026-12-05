@@ -5,6 +5,17 @@
 </p>
 <h1 align="center">Noice for Android</h1>
 
+> **Fork note:** This is a modified fork of
+> [trynoice/android-app](https://github.com/trynoice/android-app) that removes the
+> in-app subscription requirement. All client-side paywall gates (unlimited alarms,
+> offline downloads, premium prompts and billing screens) have been removed.
+>
+> Some content is still served by Noice's CDN behind a server-side subscription
+> check, so subscription-only audio clips and HD bitrates cannot be unlocked by a
+> client-side patch. This fork serves the full app experience using the freely
+> accessible part of the sound library. The original project is licensed under
+> GPL-3.0; this fork remains under the same license.
+
 [![Latest release][release-badge]][github-releases]
 [![GitHub license][license-badge]][license]
 [![Translation status][weblate-badge]][weblate]

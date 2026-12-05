@@ -37,22 +37,6 @@
         style="@style/Widget.App.LibrarySoundInfo.LineItem"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:text="@string/sound_is_premium"
-        app:drawableStartCompat="@drawable/round_star_24"
-        app:isVisible="@{info.isPremium}" />
-
-      <TextView
-        style="@style/Widget.App.LibrarySoundInfo.LineItem"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:text="@string/has_premium_segments"
-        app:drawableStartCompat="@drawable/round_star_half_24"
-        app:isVisible="@{!info.isPremium &amp;&amp; info.hasPremiumSegments}" />
-
-      <TextView
-        style="@style/Widget.App.LibrarySoundInfo.LineItem"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
         android:text="@string/looping_sound"
         app:drawableStartCompat="@drawable/round_repeat_24"
         app:isVisible="@{info.contiguous}" />

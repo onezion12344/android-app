@@ -94,15 +94,6 @@
             android:text="@string/sign_in"
             app:drawableStartCompat="@drawable/round_login_28" />
 
-          <TextView
-            android:id="@+id/view_subscription_plans"
-            style="@style/Widget.App.Account.Category.Item"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="@{listItemClickListener}"
-            android:text="@string/view_subscription_plans"
-            app:drawableStartCompat="@drawable/round_attach_money_28" />
-
         </LinearLayout>
 
         <LinearLayout
@@ -111,39 +102,6 @@
           android:animateLayoutChanges="true"
           android:orientation="vertical"
           app:isVisible="@{viewModel.isSignedIn}">
-
-          <TextView
-            android:id="@+id/get_premium"
-            style="@style/Widget.App.Account.Category.Item"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="@{listItemClickListener}"
-            android:text="@string/get_premium"
-            android:visibility="gone"
-            app:drawableStartCompat="@drawable/round_shopping_cart_28"
-            app:isVisible="@{!viewModel.isSubscribed}"
-            tools:visibility="visible" />
-
-          <TextView
-            android:id="@+id/redeem_gift_card_form"
-            style="@style/Widget.App.Account.Category.Item"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="@{listItemClickListener}"
-            android:text="@string/redeem_gift_card"
-            android:visibility="gone"
-            app:drawableStartCompat="@drawable/round_redeem_28"
-            app:isVisible="@{!viewModel.isSubscribed}"
-            tools:visibility="visible" />
-
-          <TextView
-            android:id="@+id/subscription_purchases"
-            style="@style/Widget.App.Account.Category.Item"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:onClick="@{listItemClickListener}"
-            android:text="@string/subscription_purchases"
-            app:drawableStartCompat="@drawable/round_attach_money_28" />
 
           <TextView
             android:id="@+id/update_account_details"

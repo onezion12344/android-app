@@ -30,7 +30,6 @@ import com.github.ashutoshgngwr.noice.ext.launchAndRepeatOnStarted
 import com.github.ashutoshgngwr.noice.ext.normalizeSpace
 import com.github.ashutoshgngwr.noice.ext.resolveColorAttributeValue
 import com.github.ashutoshgngwr.noice.ext.showErrorSnackBar
-import com.github.ashutoshgngwr.noice.ext.showInfoSnackBar
 import com.github.ashutoshgngwr.noice.ext.showSuccessSnackBar
 import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
 import com.github.ashutoshgngwr.noice.metrics.ReviewFlowProvider
@@ -41,7 +40,6 @@ import com.github.ashutoshgngwr.noice.repository.PresetRepository
 import com.github.ashutoshgngwr.noice.repository.Resource
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import com.github.ashutoshgngwr.noice.repository.SoundRepository
-import com.github.ashutoshgngwr.noice.repository.SubscriptionRepository
 import com.github.ashutoshgngwr.noice.repository.errors.NetworkError
 import com.github.ashutoshgngwr.noice.service.SoundPlaybackService
 import com.github.ashutoshgngwr.noice.worker.SoundDownloadsRefreshWorker
@@ -77,9 +75,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
   private var isConnectedToInternet = false
   private val viewModel: LibraryViewModel by viewModels()
   private val adapter by lazy { LibraryListAdapter(layoutInflater, this) }
-  private val mainNavController by lazy {
-    Navigation.findNavController(requireActivity(), R.id.main_nav_host_fragment)
-  }
 
   private val homeNavController by lazy {
     Navigation.findNavController(requireActivity(), R.id.home_nav_host_fragment)
@@ -115,12 +110,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
     viewLifecycleOwner.launchAndRepeatOnStarted {
       viewModel.downloadStates.collect(adapter::setDownloadStates)
-    }
-
-    viewLifecycleOwner.launchAndRepeatOnStarted {
-      viewModel.isSubscribed
-        .map { !it }
-        .collect(adapter::setSoundPremiumStatusEnabled)
     }
 
     viewLifecycleOwner.launchAndRepeatOnStarted {
@@ -194,11 +183,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
   }
 
   override fun onSoundPlayClicked(soundInfo: SoundInfo) {
-    if (soundInfo.isPremium && !viewModel.isSubscribed.value) {
-      mainNavController.navigate(R.id.view_subscription_plans)
-      return
-    }
-
     playbackServiceController.playSound(soundInfo.id)
   }
 
@@ -227,11 +211,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
   }
 
   override fun onSoundDownloadClicked(soundInfo: SoundInfo) {
-    if (!viewModel.isSubscribed.value) {
-      mainNavController.navigate(R.id.view_subscription_plans)
-      return
-    }
-
     SoundDownloadsRefreshWorker.addSoundDownload(requireContext(), soundInfo.id)
     getString(R.string.sound_scheduled_for_download, soundInfo.name)
       .also { showSuccessSnackBar(it, snackBarAnchorView()) }
@@ -250,16 +229,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
     }
   }
 
-  override fun onSoundPremiumStatusClicked(soundInfo: SoundInfo) {
-    when {
-      soundInfo.isPremium -> R.string.sound_is_premium
-      soundInfo.hasPremiumSegments -> R.string.has_more_clips_with_premium
-      else -> null
-    }
-      ?.let { showInfoSnackBar(it, snackBarAnchorView()) }
-      ?.setAction(R.string.plans) { mainNavController.navigate(R.id.view_subscription_plans) }
-  }
-
   private fun snackBarAnchorView(): View? {
     return activity?.findViewById<View?>(R.id.playback_controller)
       ?.takeIf { it.isVisible }
@@ -268,7 +237,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
 @HiltViewModel
 class LibraryViewModel @Inject constructor(
-  subscriptionRepository: SubscriptionRepository,
   private val soundRepository: SoundRepository,
   private val presetRepository: PresetRepository,
   settingsRepository: SettingsRepository,
@@ -281,9 +249,6 @@ class LibraryViewModel @Inject constructor(
     .map { it != SoundPlayerManager.State.STOPPING && it != SoundPlayerManager.State.STOPPED }
     .stateIn(viewModelScope, SharingStarted.Eagerly, false)
 
-  internal val isSubscribed = subscriptionRepository.isSubscribed()
-    .stateIn(viewModelScope, SharingStarted.Eagerly, false)
-
   internal val soundStates: StateFlow<Map<String, SoundPlayer.State>> = playbackServiceController
     .getSoundStates()
     .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
@@ -294,8 +259,6 @@ class LibraryViewModel @Inject constructor(
 
   internal val downloadStates: StateFlow<Map<String, SoundDownloadState>> = soundRepository
     .getDownloadStates()
-    // emit download states only when user owns an active subscription
-    .combine(isSubscribed) { states, subscribed -> if (subscribed) states else emptyMap() }
     .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
   val isLoading: StateFlow<Boolean> = soundInfosResource.transform { r ->
@@ -306,6 +269,7 @@ class LibraryViewModel @Inject constructor(
     var lastGroupId: String? = null
     val dataSet = mutableListOf<LibraryListItem>()
     r.data
+      ?.filterNot { it.isPremium } // premium-only sounds have no audio for free users
       ?.sortedWith(compareBy({ it.group.id }, SoundInfo::name))
       ?.forEach { soundInfo ->
         if (lastGroupId != soundInfo.group.id) {
@@ -531,7 +495,6 @@ class SoundViewHolder(
   private var downloadState = SoundDownloadState.NOT_DOWNLOADED
 
   init {
-    binding.premiumStatus.setOnClickListener { controller.onSoundPremiumStatusClicked(soundInfo) }
     binding.info.setOnClickListener { controller.onSoundInfoClicked(soundInfo) }
     binding.download.setOnClickListener {
       when (downloadState) {
@@ -634,7 +597,6 @@ class SoundViewHolder(
     fun onSoundVolumeClicked(soundInfo: SoundInfo, volume: Float)
     fun onSoundDownloadClicked(soundInfo: SoundInfo)
     fun onSoundRemoveDownloadClicked(soundInfo: SoundInfo)
-    fun onSoundPremiumStatusClicked(soundInfo: SoundInfo)
   }
 }
 

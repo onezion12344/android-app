@@ -200,7 +200,9 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
 
     lifecycleScope.launch {
       subscriptionRepository.isSubscribed().collect { subscribed ->
-        soundDataSourceFactory.enableDownloadedSounds = subscribed
+        // downloaded clips are always usable: the download feature is free in this fork.
+        soundDataSourceFactory.enableDownloadedSounds = true
+        // premium segments are still subject to the server-side subscription check.
         soundPlayerManager.setPremiumSegmentsEnabled(subscribed)
       }
     }
