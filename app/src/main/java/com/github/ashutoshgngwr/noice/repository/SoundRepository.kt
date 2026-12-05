@@ -299,27 +299,27 @@ class SoundRepository @Inject constructor(
   }
 
   /**
-   * Opens the bundled library manifest that best matches the user's current locales. Returns
-   * `null` when the app doesn't bundle a library manifest.
+   * Opens the bundled library manifest for the user's primary locale. Falls back to the base
+   * (English) manifest when the primary locale has no bundled translation. Returns `null` when the
+   * app doesn't bundle a library manifest.
    */
   private fun openBundledLibraryManifest(): InputStream? {
     val locales = LocaleListCompat.getAdjustedDefault()
-    val languageTags = linkedSetOf<String>()
-    for (i in 0 until locales.size()) {
-      val locale = locales[i] ?: continue
-      languageTags.add(locale.toLanguageTag())
-      if (locale.script.isNotEmpty()) {
-        languageTags.add("${locale.language}-${locale.script}")
+    val primaryLocale = if (locales.isEmpty) null else locales[0]
+    if (primaryLocale != null) {
+      val languageTags = linkedSetOf<String>()
+      languageTags.add(primaryLocale.toLanguageTag())
+      if (primaryLocale.script.isNotEmpty()) {
+        languageTags.add("${primaryLocale.language}-${primaryLocale.script}")
       }
 
-      languageTags.add(locale.language)
-    }
-
-    for (tag in languageTags) {
-      try {
-        return context.assets.open("library/library-manifest.json.$tag")
-      } catch (e: IOException) {
-        // Try the next candidate.
+      languageTags.add(primaryLocale.language)
+      for (tag in languageTags) {
+        try {
+          return context.assets.open("library/library-manifest.json.$tag")
+        } catch (e: IOException) {
+          // Try the next candidate for the primary locale.
+        }
       }
     }
 
