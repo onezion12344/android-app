@@ -8,7 +8,10 @@
 > **Fork note:** This is a modified fork of
 > [trynoice/android-app](https://github.com/trynoice/android-app) that removes the
 > in-app subscription requirement. All client-side paywall gates (unlimited alarms,
-> offline downloads, premium prompts and billing screens) have been removed.
+> offline downloads, premium prompts and billing screens) have been removed. All
+> freely available sound clips are bundled inside the APK, so the full free library
+> is playable offline right after installation. The app never requests Android audio
+> focus, so it keeps playing while other apps are in the foreground or playing audio.
 >
 > Some content is still served by Noice's CDN behind a server-side subscription
 > check, so subscription-only audio clips and HD bitrates cannot be unlocked by a

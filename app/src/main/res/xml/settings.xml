@@ -7,12 +7,6 @@
     android:title="@string/playback"
     app:iconSpaceReserved="false">
 
-    <Preference
-      android:key="@string/audio_bitrate_key"
-      android:title="@string/audio_quality"
-      app:iconSpaceReserved="false"
-      tools:summary="@string/audio_quality_low" />
-
     <SeekBarPreference
       android:defaultValue="@integer/default_fade_in_duration_seconds"
       android:key="@string/sound_fade_in_duration_key"
@@ -34,13 +28,6 @@
       app:min="0"
       app:seekBarIncrement="1"
       app:showSeekBarValue="true" />
-
-    <SwitchPreferenceCompat
-      android:key="@string/ignore_audio_focus_changes_key"
-      android:summaryOff="@string/ignore_audio_focus_changes_summary_off"
-      android:summaryOn="@string/ignore_audio_focus_changes_summary_on"
-      android:title="@string/ignore_audio_focus_changes"
-      app:iconSpaceReserved="false" />
 
     <SwitchPreferenceCompat
       android:defaultValue="@bool/enable_media_buttons_default_value"
@@ -148,11 +135,6 @@
   <PreferenceCategory
     android:title="@string/others"
     app:iconSpaceReserved="false">
-
-    <Preference
-      android:key="@string/remove_all_sound_downloads_key"
-      android:title="@string/remove_all_sound_downloads"
-      app:iconSpaceReserved="false" />
 
     <SwitchPreferenceCompat
       android:defaultValue="false"

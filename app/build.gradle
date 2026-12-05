@@ -40,6 +40,12 @@ android {
     viewBinding true
   }
 
+  androidResources {
+    // Bundled sound segments must stay byte-identical to the published files so that they can be
+    // served through ExoPlayer's AssetDataSource without the ZIP compressor mangling them.
+    noCompress += ['mp3']
+  }
+
   buildTypes {
     debug {
       testCoverageEnabled true

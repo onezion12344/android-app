@@ -131,7 +131,7 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
   }
 
   private val soundDataSourceFactory: SoundDataSourceFactory by lazy {
-    SoundDataSourceFactory(apiClient, soundDownloadCache)
+    SoundDataSourceFactory(this, apiClient, soundDownloadCache)
   }
 
   private val localSoundPlayerFactory: SoundPlayer.Factory by lazy {
@@ -190,6 +190,9 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
     )
     castApiProvider?.addSessionListener(this)
 
+    // Never request audio focus so that playback continues alongside other apps.
+    audioFocusManager.setDisabled(true)
+
     lifecycleScope.launch {
       currentPresetFlow.collect { preset ->
         notificationManager.setPresetName(preset?.name)
@@ -208,11 +211,6 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
     }
 
     // watch and adapt user settings as they change.
-    lifecycleScope.launch {
-      settingsRepository.shouldIgnoreAudioFocusChangesAsFlow()
-        .collect { audioFocusManager.setDisabled(it) }
-    }
-
     lifecycleScope.launch {
       settingsRepository.isMediaButtonsEnabledAsFlow().collect { isEnabled ->
         mediaSession.setCallback(if (isEnabled) mediaSessionCallback else null)

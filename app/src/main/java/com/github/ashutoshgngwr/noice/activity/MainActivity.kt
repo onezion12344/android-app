@@ -34,7 +34,6 @@ import com.github.ashutoshgngwr.noice.repository.PresetRepository
 import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import com.github.ashutoshgngwr.noice.service.SoundPlaybackService
 import com.github.ashutoshgngwr.noice.widget.SnackBar
-import com.github.ashutoshgngwr.noice.worker.SoundDownloadsRefreshWorker
 import dagger.hilt.EntryPoint
 import dagger.hilt.InstallIn
 import dagger.hilt.android.AndroidEntryPoint
@@ -104,7 +103,6 @@ class MainActivity : AppCompatActivity(), SubscriptionBillingProvider.Listener {
       maybeShowDataCollectionConsent()
     }
 
-    SoundDownloadsRefreshWorker.refreshDownloads(this)
     reviewFlowProvider.init(this)
     hasNewIntent = true
     initOfflineIndicator()

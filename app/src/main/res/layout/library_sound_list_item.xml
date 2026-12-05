@@ -32,17 +32,6 @@
     app:layout_constraintTop_toTopOf="parent"
     tools:text="Sound Title" />
 
-  <ImageView
-    android:id="@+id/premium_status"
-    android:layout_width="wrap_content"
-    android:layout_height="wrap_content"
-    android:layout_marginHorizontal="8dp"
-    android:background="?attr/selectableItemBackgroundBorderless"
-    app:layout_constraintBottom_toBottomOf="@id/title"
-    app:layout_constraintStart_toEndOf="@id/title"
-    app:layout_constraintTop_toTopOf="@id/title"
-    app:tint="?attr/colorPrimary" />
-
   <com.google.android.material.progressindicator.CircularProgressIndicator
     android:id="@+id/buffering_indicator"
     style="@style/Widget.Material3.CircularProgressIndicator.ExtraSmall"
@@ -75,15 +64,6 @@
       android:layout_margin="6dp"
       android:contentDescription="@string/sound_info"
       app:icon="@drawable/round_info_outline_24" />
-
-    <com.google.android.material.button.MaterialButton
-      android:id="@+id/download"
-      style="?attr/materialIconButtonOutlinedStyle"
-      android:layout_width="wrap_content"
-      android:layout_height="wrap_content"
-      android:layout_margin="6dp"
-      android:contentDescription="@string/download_sound"
-      app:icon="@drawable/round_download_24" />
 
     <com.google.android.material.button.MaterialButton
       android:id="@+id/play"

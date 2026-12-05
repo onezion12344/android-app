@@ -1,14 +1,12 @@
 package com.github.ashutoshgngwr.noice.fragment
 
 import android.annotation.SuppressLint
-import android.graphics.drawable.AnimatedVectorDrawable
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
 import android.widget.Toast
 import androidx.annotation.LayoutRes
-import androidx.core.content.res.ResourcesCompat
 import androidx.core.view.isInvisible
 import androidx.core.view.isVisible
 import androidx.fragment.app.Fragment
@@ -33,7 +31,6 @@ import com.github.ashutoshgngwr.noice.ext.showErrorSnackBar
 import com.github.ashutoshgngwr.noice.ext.showSuccessSnackBar
 import com.github.ashutoshgngwr.noice.metrics.AnalyticsProvider
 import com.github.ashutoshgngwr.noice.metrics.ReviewFlowProvider
-import com.github.ashutoshgngwr.noice.models.SoundDownloadState
 import com.github.ashutoshgngwr.noice.models.SoundGroup
 import com.github.ashutoshgngwr.noice.models.SoundInfo
 import com.github.ashutoshgngwr.noice.repository.PresetRepository
@@ -42,7 +39,6 @@ import com.github.ashutoshgngwr.noice.repository.SettingsRepository
 import com.github.ashutoshgngwr.noice.repository.SoundRepository
 import com.github.ashutoshgngwr.noice.repository.errors.NetworkError
 import com.github.ashutoshgngwr.noice.service.SoundPlaybackService
-import com.github.ashutoshgngwr.noice.worker.SoundDownloadsRefreshWorker
 import com.google.android.material.divider.MaterialDividerItemDecoration
 import dagger.hilt.android.AndroidEntryPoint
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -106,10 +102,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
 
     viewLifecycleOwner.launchAndRepeatOnStarted {
       viewModel.soundVolumes.collect(adapter::setSoundVolumes)
-    }
-
-    viewLifecycleOwner.launchAndRepeatOnStarted {
-      viewModel.downloadStates.collect(adapter::setDownloadStates)
     }
 
     viewLifecycleOwner.launchAndRepeatOnStarted {
@@ -210,25 +202,6 @@ class LibraryFragment : Fragment(), SoundViewHolder.ViewController {
     }
   }
 
-  override fun onSoundDownloadClicked(soundInfo: SoundInfo) {
-    SoundDownloadsRefreshWorker.addSoundDownload(requireContext(), soundInfo.id)
-    getString(R.string.sound_scheduled_for_download, soundInfo.name)
-      .also { showSuccessSnackBar(it, snackBarAnchorView()) }
-  }
-
-  override fun onSoundRemoveDownloadClicked(soundInfo: SoundInfo) {
-    DialogFragment.show(childFragmentManager) {
-      title(getString(R.string.remove_sound_download, soundInfo.name))
-      message(R.string.remove_sound_download_confirmation)
-      negativeButton(R.string.cancel)
-      positiveButton(R.string.delete) {
-        SoundDownloadsRefreshWorker.removeSoundDownload(requireContext(), soundInfo.id)
-        getString(R.string.sound_download_scheduled_for_removal, soundInfo.name)
-          .also { showSuccessSnackBar(it, snackBarAnchorView()) }
-      }
-    }
-  }
-
   private fun snackBarAnchorView(): View? {
     return activity?.findViewById<View?>(R.id.playback_controller)
       ?.takeIf { it.isVisible }
@@ -255,10 +228,6 @@ class LibraryViewModel @Inject constructor(
 
   internal val soundVolumes: StateFlow<Map<String, Float>> = playbackServiceController
     .getSoundVolumes()
-    .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
-
-  internal val downloadStates: StateFlow<Map<String, SoundDownloadState>> = soundRepository
-    .getDownloadStates()
     .stateIn(viewModelScope, SharingStarted.Eagerly, emptyMap())
 
   val isLoading: StateFlow<Boolean> = soundInfosResource.transform { r ->
@@ -319,9 +288,7 @@ class LibraryListAdapter(
   private var libraryItems = emptyList<LibraryListItem>()
   private var soundStates = emptyMap<String, SoundPlayer.State>()
   private var soundVolumes = emptyMap<String, Float>()
-  private var downloadStates = emptyMap<String, SoundDownloadState>()
   private var isIconsEnabled = false
-  private var isSoundPremiumStatusEnabled = false
 
   override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): LibraryListItemViewHolder {
     return when (viewType) {
@@ -353,9 +320,7 @@ class LibraryListAdapter(
       libraryItems[position],
       soundStates[soundId] ?: SoundPlayer.State.STOPPED,
       soundVolumes[soundId] ?: 1F,
-      downloadStates[soundId] ?: SoundDownloadState.NOT_DOWNLOADED,
       isIconsEnabled,
-      isSoundPremiumStatusEnabled,
     )
   }
 
@@ -404,26 +369,6 @@ class LibraryListAdapter(
       }
     }
   }
-
-  fun setDownloadStates(states: Map<String, SoundDownloadState>) {
-    val oldStates = downloadStates
-    downloadStates = states
-    for (i in libraryItems.indices) {
-      val soundId = libraryItems[i].soundInfo?.id ?: continue
-      if (oldStates[soundId] != downloadStates[soundId]) {
-        notifyItemChanged(i)
-      }
-    }
-  }
-
-  fun setSoundPremiumStatusEnabled(enabled: Boolean) {
-    if (isSoundPremiumStatusEnabled == enabled) {
-      return
-    }
-
-    isSoundPremiumStatusEnabled = enabled
-    notifyItemRangeChanged(0, libraryItems.size)
-  }
 }
 
 abstract class LibraryListItemViewHolder(view: View) : RecyclerView.ViewHolder(view) {
@@ -432,9 +377,7 @@ abstract class LibraryListItemViewHolder(view: View) : RecyclerView.ViewHolder(v
     item: LibraryListItem,
     soundState: SoundPlayer.State,
     soundVolume: Float,
-    downloadState: SoundDownloadState,
     isIconsEnabled: Boolean,
-    isPremiumStatusEnabled: Boolean,
   ) {
     if (item.group != null) {
       bind(item.group)
@@ -445,9 +388,7 @@ abstract class LibraryListItemViewHolder(view: View) : RecyclerView.ViewHolder(v
         item.soundInfo,
         soundState,
         soundVolume,
-        downloadState,
         isIconsEnabled,
-        isPremiumStatusEnabled,
       )
     }
   }
@@ -458,9 +399,7 @@ abstract class LibraryListItemViewHolder(view: View) : RecyclerView.ViewHolder(v
     soundInfo: SoundInfo,
     soundState: SoundPlayer.State,
     soundVolume: Float,
-    downloadState: SoundDownloadState,
     isIconsEnabled: Boolean,
-    isPremiumStatusEnabled: Boolean,
   )
 }
 
@@ -476,9 +415,7 @@ class SoundGroupViewHolder(
     soundInfo: SoundInfo,
     soundState: SoundPlayer.State,
     soundVolume: Float,
-    downloadState: SoundDownloadState,
-    isIconsEnabled: Boolean,
-    isPremiumStatusEnabled: Boolean
+    isIconsEnabled: Boolean
   ) {
     throw UnsupportedOperationException()
   }
@@ -492,16 +429,9 @@ class SoundViewHolder(
   private lateinit var soundInfo: SoundInfo
   private var soundState = SoundPlayer.State.STOPPED
   private var soundVolume = 1F
-  private var downloadState = SoundDownloadState.NOT_DOWNLOADED
 
   init {
     binding.info.setOnClickListener { controller.onSoundInfoClicked(soundInfo) }
-    binding.download.setOnClickListener {
-      when (downloadState) {
-        SoundDownloadState.NOT_DOWNLOADED -> controller.onSoundDownloadClicked(soundInfo)
-        else -> controller.onSoundRemoveDownloadClicked(soundInfo)
-      }
-    }
 
     binding.play.setOnClickListener {
       if (soundState == SoundPlayer.State.STOPPING || soundState == SoundPlayer.State.STOPPED) {
@@ -524,25 +454,11 @@ class SoundViewHolder(
     soundInfo: SoundInfo,
     soundState: SoundPlayer.State,
     soundVolume: Float,
-    downloadState: SoundDownloadState,
-    isIconsEnabled: Boolean,
-    isPremiumStatusEnabled: Boolean
+    isIconsEnabled: Boolean
   ) {
     this.soundInfo = soundInfo
     this.soundState = soundState
     this.soundVolume = soundVolume
-    this.downloadState = downloadState
-
-    binding.premiumStatus.isVisible =
-      isPremiumStatusEnabled && (this.soundInfo.isPremium || this.soundInfo.hasPremiumSegments)
-
-    binding.premiumStatus.setImageResource(
-      when {
-        this.soundInfo.isPremium -> R.drawable.round_star_24
-        this.soundInfo.hasPremiumSegments -> R.drawable.round_star_half_24
-        else -> ResourcesCompat.ID_NULL
-      }
-    )
 
     binding.bufferingIndicator.isInvisible = soundState != SoundPlayer.State.BUFFERING
     binding.title.text = soundInfo.name
@@ -558,22 +474,6 @@ class SoundViewHolder(
         icon.documentWidth = binding.icon.width.toFloat()
         icon.documentHeight = binding.icon.height.toFloat()
         binding.icon.setSVG(icon, "svg { fill: #${Integer.toHexString(iconColor and 0x00ffffff)} }")
-      }
-    }
-
-    binding.download.setIconResource(
-      if (downloadState == SoundDownloadState.DOWNLOADED) {
-        R.drawable.round_download_done_24
-      } else {
-        R.drawable.round_download_24
-      }
-    )
-
-    (binding.download.icon as? AnimatedVectorDrawable)?.also { anim ->
-      if (downloadState == SoundDownloadState.DOWNLOADING) {
-        anim.start()
-      } else {
-        anim.stop()
       }
     }
 
@@ -595,8 +495,6 @@ class SoundViewHolder(
     fun onSoundPlayClicked(soundInfo: SoundInfo)
     fun onSoundStopClicked(soundInfo: SoundInfo)
     fun onSoundVolumeClicked(soundInfo: SoundInfo, volume: Float)
-    fun onSoundDownloadClicked(soundInfo: SoundInfo)
-    fun onSoundRemoveDownloadClicked(soundInfo: SoundInfo)
   }
 }
 

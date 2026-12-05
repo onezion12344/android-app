@@ -1,7 +1,9 @@
 package com.github.ashutoshgngwr.noice.repository
 
+import android.content.Context
 import android.net.Uri
 import android.util.Log
+import androidx.core.os.LocaleListCompat
 import androidx.media3.exoplayer.offline.Download
 import androidx.media3.exoplayer.offline.DownloadIndex
 import androidx.room.withTransaction
@@ -22,12 +24,18 @@ import com.github.ashutoshgngwr.noice.models.toRoomDto
 import com.github.ashutoshgngwr.noice.repository.errors.NetworkError
 import com.github.ashutoshgngwr.noice.repository.errors.SoundNotFoundError
 import com.google.gson.Gson
+import com.trynoice.api.client.EpochMillisToDateDeserializer
 import com.trynoice.api.client.NoiceApiClient
+import com.trynoice.api.client.models.LibraryManifest
+import dagger.hilt.android.qualifiers.ApplicationContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.withContext
 import java.io.IOException
+import java.io.InputStream
+import java.util.Date
 import javax.inject.Inject
 import javax.inject.Singleton
 
@@ -36,12 +44,17 @@ import javax.inject.Singleton
  */
 @Singleton
 class SoundRepository @Inject constructor(
+  @ApplicationContext private val context: Context,
   private val apiClient: NoiceApiClient,
   private val appDb: AppDatabase,
   private val downloadIndex: DownloadIndex,
   private val gson: Gson,
   private val appDispatchers: AppDispatchers,
 ) {
+
+  private val libraryManifestGson: Gson = gson.newBuilder()
+    .registerTypeAdapter(Date::class.java, EpochMillisToDateDeserializer())
+    .create()
 
   /**
    * Returns a [Flow] that emits a list of available [Sound]s as a [Resource].
@@ -189,7 +202,7 @@ class SoundRepository @Inject constructor(
   }.flowOn(appDispatchers.io) // downloadIndex is blocking.
 
   private suspend fun loadLibraryManifestInCacheStore() {
-    val manifest = apiClient.cdn().libraryManifest()
+    val manifest = loadLibraryManifest()
     appDb.withTransaction {
       val cacheUpdatedAt = appDb.sounds().getLibraryUpdateTime()
       if (manifest.updatedAt == cacheUpdatedAt) {
@@ -267,6 +280,53 @@ class SoundRepository @Inject constructor(
           )
         }
       }
+    }
+  }
+
+  /**
+   * Loads the library manifest bundled with the app so that the library is available offline on
+   * first launch. Falls back to the CDN when the app wasn't built with bundled assets.
+   */
+  private suspend fun loadLibraryManifest(): LibraryManifest = withContext(appDispatchers.io) {
+    val bundled = openBundledLibraryManifest()
+    if (bundled != null) {
+      bundled.use {
+        libraryManifestGson.fromJson(it.reader(Charsets.UTF_8), LibraryManifest::class.java)
+      }
+    } else {
+      apiClient.cdn().libraryManifest()
+    }
+  }
+
+  /**
+   * Opens the bundled library manifest that best matches the user's current locales. Returns
+   * `null` when the app doesn't bundle a library manifest.
+   */
+  private fun openBundledLibraryManifest(): InputStream? {
+    val locales = LocaleListCompat.getAdjustedDefault()
+    val languageTags = linkedSetOf<String>()
+    for (i in 0 until locales.size()) {
+      val locale = locales[i] ?: continue
+      languageTags.add(locale.toLanguageTag())
+      if (locale.script.isNotEmpty()) {
+        languageTags.add("${locale.language}-${locale.script}")
+      }
+
+      languageTags.add(locale.language)
+    }
+
+    for (tag in languageTags) {
+      try {
+        return context.assets.open("library/library-manifest.json.$tag")
+      } catch (e: IOException) {
+        // Try the next candidate.
+      }
+    }
+
+    return try {
+      context.assets.open("library/library-manifest.json")
+    } catch (e: IOException) {
+      null
     }
   }
 
