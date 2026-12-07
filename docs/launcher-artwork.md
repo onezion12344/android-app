@@ -7,13 +7,17 @@ already existed here, but the art itself was the problem: the ground was near-wh
 `ic_launcher.png`, and the artwork was upstream third-party GPL art with no relation to
 the OneZion mark.
 
-> **Licence, read this before merging.** This repository is a GPL-3.0 fork of a
-> third-party app. Artwork distributed inside it is distributed under the same licence:
-> **the replacement icon in this branch is GPL-3.0**, not the unrestricted original
-> artwork the other three apps got. That is a licensing decision, not a technical one —
-> the owner decides whether a GPL-licensed OneZion mark is wanted before this branch is
-> merged. Nothing here was traced or copied from the upstream glyph; the mark was
-> generated from scratch, but the licence travels with the repository it ships in.
+> **Licence — decided.** This repository is a GPL-3.0 fork of a third-party app, and the
+> owner has accepted that the replacement icon ships under the same licence:
+> **the Noice icon derivative in this branch is GPL-3.0** (`GPL-3.0-only`). The per-asset
+> note is [`docs/launcher-artwork/LICENSE-icons.md`](launcher-artwork/LICENSE-icons.md),
+> which names the derivative, lists the covered files, records the source hashes, and
+> states the scope. That grant is deliberately narrow — it covers the Noice icon
+> derivative only. It does **not** cover the Yellow Sheep brand master, and it does
+> **not** cover the icon sets in the OneZion Connect, OneZion VPN or Zion Trackpad
+> repositories, which remain original artwork free of this copyleft. Nothing here may be
+> cited as licensing the brand. Nothing was traced or copied from the upstream glyph; the
+> mark was generated from scratch for this app.
 
 The family rules (silhouette language, allowed palette, safe-zone geometry, derivation
 algorithm) are defined once, in the OneZion Connect repository:
@@ -107,6 +111,19 @@ fork is unverified by this branch.
 
 ## 6. Licence
 
-GPL-3.0, as the repository it ships in — see the warning at the top. The artwork is
-original (generated, not traced, not copied from upstream), but it is distributed under
-the same copyleft as the rest of this app.
+**GPL-3.0** (`GPL-3.0-only`), decided by the owner, because the icon is distributed as
+part of this GPL-3.0 application. The derivative is named **"Yellow Sheep — Noice
+variant"**: generated from the owner's Yellow Sheep mark (SHA-256
+`72c98a35ad223534a1a6ab3427e90a639798857f3b8a71704509927eb5f7cc50`) via the Magpie
+codex route, source as returned `b395ede5ac421dfb2b4307debef840686b9d754947287efbac19d4fe90541a1a`,
+committed master `16f2224e2e49d86df20df275c435334e0629bf6e4f18141d3be2aa1df62b70e7`.
+
+The per-asset note — the covered file list, the grant and its scope — is
+[`docs/launcher-artwork/LICENSE-icons.md`](launcher-artwork/LICENSE-icons.md). Read that
+before reusing anything.
+
+**Scope, explicitly.** The GPL-3.0 grant applies to the Noice icon derivative only. It
+does not cover the Yellow Sheep brand master, and it does not cover the icon sets in the
+OneZion Connect, OneZion VPN or Zion Trackpad repositories — those stay as they are, as
+original artwork without this copyleft. This file and `LICENSE-icons.md` must not be read
+as licensing the brand itself.

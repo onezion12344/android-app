@@ -111,5 +111,11 @@
     "store": [
       "ic_launcher-store-512.png"
     ]
+  },
+  "licence": {
+    "spdx": "GPL-3.0-only",
+    "applies_to": "the Noice launcher icon derivative in this repository only",
+    "derivative": "Yellow Sheep - Noice variant",
+    "note": "docs/launcher-artwork/LICENSE-icons.md"
   }
 }
