@@ -1,0 +1,23 @@
+flutter:
+  assets:
+    - assets/library/library-manifest.json
+    - assets/library/segments/birds/birds_3/
+    - assets/library/segments/birds/birds_3_birds_3/
+    - assets/library/segments/brownian_noise/brownian_noise/
+    - assets/library/segments/brownian_noise/brownian_noise_brownian_noise/
+    - assets/library/segments/campfire/campfire/
+    - assets/library/segments/campfire/campfire_campfire/
+    - assets/library/segments/fan/fan/
+    - assets/library/segments/fan/fan_fan/
+    - assets/library/segments/pink_noise/pink_noise/
+    - assets/library/segments/pink_noise/pink_noise_pink_noise/
+    - assets/library/segments/rain/rain_moderate/
+    - assets/library/segments/rain/rain_moderate_rain_moderate/
+    - assets/library/segments/soft_wind/soft_wind/
+    - assets/library/segments/soft_wind/soft_wind_soft_wind/
+    - assets/library/segments/thunder/thunder_1/
+    - assets/library/segments/thunder/thunder_3/
+    - assets/library/segments/train/train_0/
+    - assets/library/segments/train/train_0_train_0/
+    - assets/library/segments/white_noise/white_noise/
+    - assets/library/segments/white_noise/white_noise_white_noise/
