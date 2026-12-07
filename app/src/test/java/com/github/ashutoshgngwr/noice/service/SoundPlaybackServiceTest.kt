@@ -104,6 +104,7 @@ class SoundPlaybackServiceTest {
     settingsRepositoryMock = mockk(relaxed = true)
     apiClientMock = mockk(relaxed = true)
     castApiProviderMock = mockk(relaxed = true)
+    every { settingsRepositoryMock.shouldPreventAutomaticPausesAsFlow() } returns flowOf(false)
   }
 
   @After
@@ -116,6 +117,25 @@ class SoundPlaybackServiceTest {
   fun service_becomingNoisyReceiver() {
     every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
     setUpServiceAndController()
+    service.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+    ShadowLooper.idleMainLooper()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
+  }
+
+  @Test
+  fun service_preventAutomaticPauses() {
+    val preventAutomaticPausesFlow = MutableStateFlow(false)
+    every { settingsRepositoryMock.shouldPreventAutomaticPauses() } returns false
+    every { settingsRepositoryMock.shouldPreventAutomaticPausesAsFlow() } returns preventAutomaticPausesFlow
+    every { anyConstructed<SoundPlayerManager>().pause(any()) } returns Unit
+    setUpServiceAndController()
+
+    service.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
+    ShadowLooper.idleMainLooper()
+    verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }
+
+    preventAutomaticPausesFlow.value = true
+    ShadowLooper.idleMainLooper()
     service.sendBroadcast(Intent(AudioManager.ACTION_AUDIO_BECOMING_NOISY))
     ShadowLooper.idleMainLooper()
     verify(exactly = 1) { anyConstructed<SoundPlayerManager>().pause(any()) }

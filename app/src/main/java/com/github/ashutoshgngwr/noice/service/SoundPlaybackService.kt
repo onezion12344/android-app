@@ -143,6 +143,9 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
   }
 
   private val audioFocusManager: AudioFocusManager by lazy { AudioFocusManager(this) }
+
+  @Volatile
+  private var preventAutomaticPauses = false
   private val soundPlayerManager: SoundPlayerManager by lazy {
     SoundPlayerManager(
       soundPlayerFactory = localSoundPlayerFactory,
@@ -159,8 +162,14 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
 
   private val mediaSessionCallback = object : SoundPlaybackMediaSession.Callback {
     override fun onPlay() = soundPlayerManager.resume()
-    override fun onStop() = soundPlayerManager.stop(false)
-    override fun onPause() = soundPlayerManager.pause(false)
+    override fun onStop() {
+      if (!preventAutomaticPauses) soundPlayerManager.stop(false)
+    }
+
+    override fun onPause() {
+      if (!preventAutomaticPauses) soundPlayerManager.pause(false)
+    }
+
     override fun onSkipToPrevious() = skipPreset(PRESET_SKIP_DIRECTION_PREV)
     override fun onSkipToNext() = skipPreset(PRESET_SKIP_DIRECTION_NEXT)
     override fun onSetVolume(volume: Float) = soundPlayerManager.setVolume(volume)
@@ -168,6 +177,10 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
 
   private val becomingNoisyReceiver = object : BroadcastReceiver() {
     override fun onReceive(context: Context?, intent: Intent?) {
+      if (preventAutomaticPauses) {
+        return
+      }
+
       if (intent?.action == AudioManager.ACTION_AUDIO_BECOMING_NOISY) {
         Log.d(LOG_TAG, "onReceive: becoming noisy, immediately pausing playback")
         soundPlayerManager.pause(true)
@@ -192,6 +205,12 @@ class SoundPlaybackService : LifecycleService(), SoundPlayerManager.Listener,
 
     // Never request audio focus so that playback continues alongside other apps.
     audioFocusManager.setDisabled(true)
+    preventAutomaticPauses = settingsRepository.shouldPreventAutomaticPauses()
+
+    lifecycleScope.launch {
+      settingsRepository.shouldPreventAutomaticPausesAsFlow()
+        .collect { preventAutomaticPauses = it }
+    }
 
     lifecycleScope.launch {
       currentPresetFlow.collect { preset ->

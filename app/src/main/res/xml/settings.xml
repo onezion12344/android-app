@@ -30,6 +30,13 @@
       app:showSeekBarValue="true" />
 
     <SwitchPreferenceCompat
+      android:defaultValue="false"
+      android:key="@string/prevent_automatic_pauses_key"
+      android:summary="@string/prevent_automatic_pauses_summary"
+      android:title="@string/prevent_automatic_pauses"
+      app:iconSpaceReserved="false" />
+
+    <SwitchPreferenceCompat
       android:defaultValue="@bool/enable_media_buttons_default_value"
       android:key="@string/enable_media_buttons_key"
       android:summary="@string/enable_media_buttons_summary"

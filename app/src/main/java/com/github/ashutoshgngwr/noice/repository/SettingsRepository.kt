@@ -123,6 +123,21 @@ class SettingsRepository @Inject constructor(
     return keyFlow(R.string.ignore_audio_focus_changes_key).map { shouldIgnoreAudioFocusChanges() }
   }
 
+  /**
+   * Returns the value of switch preference with key [R.string.prevent_automatic_pauses_key].
+   */
+  fun shouldPreventAutomaticPauses(): Boolean {
+    return prefs.getBoolean(context.getString(R.string.prevent_automatic_pauses_key), false)
+  }
+
+  /**
+   * Returns a [Flow] for key [R.string.prevent_automatic_pauses_key] that listens for changes and
+   * emits its latest value.
+   */
+  fun shouldPreventAutomaticPausesAsFlow(): Flow<Boolean> {
+    return keyFlow(R.string.prevent_automatic_pauses_key).map { shouldPreventAutomaticPauses() }
+  }
+
   private fun shouldDisplaySoundIcons(): Boolean {
     return prefs.getBoolean(
       context.getString(R.string.should_display_sound_icons_key),
