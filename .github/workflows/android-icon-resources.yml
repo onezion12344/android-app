@@ -93,4 +93,5 @@ jobs:
 
       - name: Compile the whole resource tree (informational)
         continue-on-error: true
-        run: "$AAPT2" compile --dir app/src/main/res -o "$RUNNER_TEMP/res.zip"
+        run: |
+          "$AAPT2" compile --dir app/src/main/res -o "$RUNNER_TEMP/res.zip"
