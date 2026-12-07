@@ -1,0 +1,160 @@
+{
+ "app": "noice",
+ "package": "com.github.ashutoshgngwr.noice",
+ "files": [
+  {
+   "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher.png",
+   "px": "144x144",
+   "mode": "RGB",
+   "bytes": 15076,
+   "sha256": "c59d154252ff272c63453759b0f6db33fd1806ab4f36f81d8cb302172235612f"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_foreground.png",
+   "px": "324x324",
+   "mode": "RGBA",
+   "bytes": 34621,
+   "sha256": "d48b60d2e0b616b5595e6c6bc127a7bf072da055f558eded9597a2a79629ffa9"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_monochrome.png",
+   "px": "324x324",
+   "mode": "RGBA",
+   "bytes": 11926,
+   "sha256": "e6c9c0acc7950e19b4ff706f3f2ae2ad2ba7d23b32c26186879ed961def50f8f"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xxhdpi/ic_launcher_round.png",
+   "px": "144x144",
+   "mode": "RGBA",
+   "bytes": 17556,
+   "sha256": "59d61eacd595c474bc0fbc70698b3c4ca4c35f0a4117851923715bfb828aac35"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher.png",
+   "px": "192x192",
+   "mode": "RGB",
+   "bytes": 23743,
+   "sha256": "0bb93be8c853ddfcce2f97f1f7cff996ad3733e091b796868f89715f23fd29ae"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_foreground.png",
+   "px": "432x432",
+   "mode": "RGBA",
+   "bytes": 54561,
+   "sha256": "0b02c04c213ae8d59af10459ade9b9c2f3e88d0b1eed5796e195a8ff28925a9a"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_monochrome.png",
+   "px": "432x432",
+   "mode": "RGBA",
+   "bytes": 16761,
+   "sha256": "f73a131f48a12e011d665dadc0101991984909fefed3e5de52e52a0aa388e78b"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xxxhdpi/ic_launcher_round.png",
+   "px": "192x192",
+   "mode": "RGBA",
+   "bytes": 26897,
+   "sha256": "a5fba1aec6f64cb0da584cfe3f94634f2029bd0769a081bb9658649305c7ace3"
+  },
+  {
+   "path": "app/src/main/res/mipmap-mdpi/ic_launcher.png",
+   "px": "48x48",
+   "mode": "RGB",
+   "bytes": 2881,
+   "sha256": "1419d4efed351d567bc6e852e519970df29fcaab8d0a006419b9c7ac2d7fb6e6"
+  },
+  {
+   "path": "app/src/main/res/mipmap-mdpi/ic_launcher_foreground.png",
+   "px": "108x108",
+   "mode": "RGBA",
+   "bytes": 6457,
+   "sha256": "b8acb51afd06073e62c93452bdf6fbb40ab25fb8b16dee42012c71c1fe59a4cb"
+  },
+  {
+   "path": "app/src/main/res/mipmap-mdpi/ic_launcher_monochrome.png",
+   "px": "108x108",
+   "mode": "RGBA",
+   "bytes": 2881,
+   "sha256": "aa6587ff1f995faece455729af6311f0a76f1c097c1e3f0171579feb4f602920"
+  },
+  {
+   "path": "app/src/main/res/mipmap-mdpi/ic_launcher_round.png",
+   "px": "48x48",
+   "mode": "RGBA",
+   "bytes": 3589,
+   "sha256": "2296bca4b8992fd8c5636ede63ca078cbad3402ff60bdd7c60e2c0478866dd05"
+  },
+  {
+   "path": "app/src/main/res/mipmap-hdpi/ic_launcher.png",
+   "px": "72x72",
+   "mode": "RGB",
+   "bytes": 5179,
+   "sha256": "6f76434cf73fea0f96b92f87c901f2fae7af210cd7becd937321cc6f982893cd"
+  },
+  {
+   "path": "app/src/main/res/mipmap-hdpi/ic_launcher_foreground.png",
+   "px": "162x162",
+   "mode": "RGBA",
+   "bytes": 11808,
+   "sha256": "8f683bcfd995dc512715e0c56caafc4351908c4acda8165ff5f04eec4873f91a"
+  },
+  {
+   "path": "app/src/main/res/mipmap-hdpi/ic_launcher_monochrome.png",
+   "px": "162x162",
+   "mode": "RGBA",
+   "bytes": 4966,
+   "sha256": "b53e8e99015894cffeeeda638c757ee91eb2cf7ced3a296e8cf1d21bbe8ae396"
+  },
+  {
+   "path": "app/src/main/res/mipmap-hdpi/ic_launcher_round.png",
+   "px": "72x72",
+   "mode": "RGBA",
+   "bytes": 6366,
+   "sha256": "9e2d9648ed2269bbb0fde46883716d516eab61dce5373b5b8bfed93c8829989a"
+  },
+  {
+   "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher.xml",
+   "px": null,
+   "mode": "xml",
+   "bytes": 331,
+   "sha256": "0ee02056230a124a925046b2994a71cd7865099fd34db8d23bcd27acef6bd633"
+  },
+  {
+   "path": "app/src/main/res/mipmap-anydpi-v26/ic_launcher_round.xml",
+   "px": null,
+   "mode": "xml",
+   "bytes": 331,
+   "sha256": "0ee02056230a124a925046b2994a71cd7865099fd34db8d23bcd27acef6bd633"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xhdpi/ic_launcher.png",
+   "px": "96x96",
+   "mode": "RGB",
+   "bytes": 7974,
+   "sha256": "b395e700271c490b8f3533280988b396631445ca3fba25c1899f80001e0b24d4"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_foreground.png",
+   "px": "216x216",
+   "mode": "RGBA",
+   "bytes": 18119,
+   "sha256": "d7c1ed6ab99465ed549d84804f00ef994692615b1b66096d4afc6a920f78b441"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_monochrome.png",
+   "px": "216x216",
+   "mode": "RGBA",
+   "bytes": 7178,
+   "sha256": "557401b576cae170f82734c44e370a68d5758e44cc015400ab09bedb896ba9d9"
+  },
+  {
+   "path": "app/src/main/res/mipmap-xhdpi/ic_launcher_round.png",
+   "px": "96x96",
+   "mode": "RGBA",
+   "bytes": 9668,
+   "sha256": "f94bfec3c29bc27d96adde2ec392260e1b8495f6018be77c80eba12b92aefa6a"
+  }
+ ]
+}

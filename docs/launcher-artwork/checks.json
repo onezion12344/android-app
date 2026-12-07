@@ -1,0 +1,115 @@
+{
+  "app": "noice",
+  "source_png": {
+    "returned_size": [
+      1254,
+      1254
+    ],
+    "returned_mode": "RGB",
+    "master": "source-1024.png",
+    "master_sha256": "16f2224e2e49d86df20df275c435334e0629bf6e4f18141d3be2aa1df62b70e7",
+    "raw_sha256": "b395ede5ac421dfb2b4307debef840686b9d754947287efbac19d4fe90541a1a"
+  },
+  "background_removal": {
+    "ground_sampled_rgb": [
+      18,
+      55,
+      78
+    ],
+    "ground_sampled_hex": "#12374E",
+    "flood_tolerance": 24,
+    "bg_pixels_removed": 774183,
+    "bg_fraction": 0.7383
+  },
+  "foreground": {
+    "bbox_px": [
+      218,
+      288,
+      804,
+      734
+    ],
+    "bbox_fraction_of_canvas": 0.5732,
+    "bbox_limit": 0.667,
+    "bbox_ok": true,
+    "centre_offset_px": [
+      -0.5,
+      -0.5
+    ],
+    "centre_ok": true,
+    "max_opaque_radius_px": 333.86,
+    "rim_limit_px": 341.33,
+    "rim_ok": true,
+    "corner_alpha": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "corners_transparent": true,
+    "core_opaque_fraction": 0.9939,
+    "alpha_values": [
+      0,
+      1,
+      "...",
+      255
+    ]
+  },
+  "monochrome": {
+    "ink_pixels": 14960,
+    "outline_ink_kept": 14,
+    "enclosed_ink_punched": 14946,
+    "hole_fraction_of_subject": 0.08481,
+    "colours": [
+      [
+        255,
+        255,
+        255
+      ]
+    ],
+    "single_colour": true
+  },
+  "legacy": {
+    "art_fraction_of_canvas": 0.88,
+    "round_art_fraction": {
+      "48": 0.0532,
+      "72": 0.0798,
+      "96": 0.1063,
+      "144": 0.1595,
+      "192": 0.2127
+    }
+  },
+  "round_vs_square_identical": [],
+  "exported": {
+    "foreground": [
+      "ic_launcher_foreground-108.png",
+      "ic_launcher_foreground-162.png",
+      "ic_launcher_foreground-216.png",
+      "ic_launcher_foreground-324.png",
+      "ic_launcher_foreground-432.png"
+    ],
+    "monochrome": [
+      "ic_launcher_monochrome-108.png",
+      "ic_launcher_monochrome-162.png",
+      "ic_launcher_monochrome-216.png",
+      "ic_launcher_monochrome-324.png",
+      "ic_launcher_monochrome-432.png"
+    ],
+    "legacy": [
+      "ic_launcher-48.png",
+      "ic_launcher-72.png",
+      "ic_launcher-96.png",
+      "ic_launcher-144.png",
+      "ic_launcher-192.png"
+    ],
+    "round": [
+      "ic_launcher_round-48.png",
+      "ic_launcher_round-72.png",
+      "ic_launcher_round-96.png",
+      "ic_launcher_round-144.png",
+      "ic_launcher_round-192.png"
+    ],
+    "store": [
+      "ic_launcher-store-512.png"
+    ]
+  }
+}

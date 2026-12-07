@@ -1,0 +1,27 @@
+{
+  "app": "noice",
+  "model": "codex/gpt-6.2-sol",
+  "endpoint": "http://127.0.0.1:3425/v1/images/generations",
+  "request_size": "1024x1024",
+  "prompt": "Flat vector app icon, square 1:1, one centred subject, thick simple shapes.\n\nBackground: the whole square is one perfectly uniform flat solid navy #16374B, edge to edge.\nNo gradient, no vignette, no noise, no texture, no pattern.\n\nSubject: a simple flat mascot of a sheep. One big round woolly head in warm cream #FBEFDF.\nTwo curled spiral horns in dusty blue #516E82 that break the round silhouette at the upper left\nand the upper right. Two small round dark-brown dot eyes #583F25. A small dark-brown nose.\nNo mouth line, no visible ears, no wool fuzz, no felt texture.\n\nAccent for this icon: the sheep wears warm gold #F5C759 headphones: a thin gold band over the top of the head between the two horns, and one gold earcup covering the base of each horn. Three concentric cream #FBEFDF arcs radiate out from the left side of the wool like sound waves, the arcs separated by navy gaps.\n\nComposition: the entire subject fits inside the middle 60 percent of the square and is centred.\nKeep at least 15 percent of empty flat navy background on all four sides. Nothing touches the\ncanvas edge, nothing is cropped.\n\nLegibility: at most 5 solid flat shapes, every shape at least 6 percent of the canvas wide,\nhard clean edges, no inner gradients, strong contrast against the navy. The mark must stay\nrecognisable when shrunk to a 48 by 48 pixel icon.\n\nDo not draw: text, letters, numbers, watermark, rounded-square card, frame, border, badge,\ndrop shadow, glow, reflection, ground plane.\n",
+  "requested_at_utc": "2026-12-07T11:34:25Z",
+  "http_status": 200,
+  "elapsed_s": 24.07,
+  "response_created": 1796643265,
+  "usage": {
+    "input_tokens": 359,
+    "output_tokens": 515,
+    "total_tokens": 874
+  },
+  "mime_type": "image/png",
+  "file": "noice.png",
+  "bytes": 1258537,
+  "sha256": "b395ede5ac421dfb2b4307debef840686b9d754947287efbac19d4fe90541a1a",
+  "png": {
+    "width": 1254,
+    "height": 1254,
+    "bit_depth": 8,
+    "colour_type": 2,
+    "has_alpha": false
+  }
+}

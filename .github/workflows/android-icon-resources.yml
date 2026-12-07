@@ -1,0 +1,92 @@
+name: android-icon-resources
+
+# Resource gate for the launcher icon only. It does not run the Gradle build, so it
+# proves aapt2 validity of the icon set, not that the whole app compiles.
+#
+# 1. compiles the whole app/src/main/res tree, which catches any syntax error in a
+#    resource file this change touched;
+# 2. links just the icon resources against a synthetic manifest that declares
+#    android:icon and android:roundIcon, which proves the adaptive XML resolves its
+#    three layers and that the declared densities exist.
+on:
+  push:
+    paths:
+      - "app/src/main/res/**"
+      - ".github/workflows/android-icon-resources.yml"
+  pull_request:
+    paths:
+      - "app/src/main/res/**"
+      - ".github/workflows/android-icon-resources.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: android-icon-resources-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  icons:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+
+      - name: Locate aapt2
+        run: |
+          SDK="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          BT="$(ls -d "$SDK"/build-tools/* | sort -V | tail -1)"
+          PLATFORM="$(ls -d "$SDK"/platforms/android-* | sort -V | tail -1)"
+          echo "AAPT2=$BT/aapt2" >> "$GITHUB_ENV"
+          echo "ANDROID_JAR=$PLATFORM/android.jar" >> "$GITHUB_ENV"
+          "$BT/aapt2" version
+
+      - name: Icon density set is complete
+        run: |
+          set -e
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            for f in ic_launcher ic_launcher_round ic_launcher_foreground ic_launcher_monochrome; do
+              test -f "app/src/main/res/mipmap-$d/$f.png" \
+                || { echo "missing mipmap-$d/$f.png" >&2; exit 1; }
+            done
+          done
+          echo "icon set complete"
+
+      - name: Compile the whole resource tree
+        run: |
+          "$AAPT2" compile --dir app/src/main/res -o "$RUNNER_TEMP/res.zip"
+
+      - name: Link the icon set
+        run: |
+          set -e
+          RES=app/src/main/res
+          T="$RUNNER_TEMP/icons"
+          mkdir -p "$T/values" "$T/mipmap-anydpi-v26"
+          cp "$RES/values/colors.xml" "$T/values/"
+          cp "$RES/mipmap-anydpi-v26/ic_launcher.xml" "$RES/mipmap-anydpi-v26/ic_launcher_round.xml" \
+             "$T/mipmap-anydpi-v26/"
+          for d in mdpi hdpi xhdpi xxhdpi xxxhdpi; do
+            mkdir -p "$T/mipmap-$d"
+            cp "$RES/mipmap-$d"/ic_launcher*.png "$T/mipmap-$d/"
+          done
+          cat > "$T/AndroidManifest.xml" <<'XML'
+          <?xml version="1.0" encoding="utf-8"?>
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"
+              package="com.github.ashutoshgngwr.noice">
+              <application
+                  android:icon="@mipmap/ic_launcher"
+                  android:label="Noice"
+                  android:roundIcon="@mipmap/ic_launcher_round" />
+          </manifest>
+          XML
+          "$AAPT2" compile --dir "$T" -o "$RUNNER_TEMP/icons.zip"
+          "$AAPT2" link -o "$RUNNER_TEMP/icons.apk" -I "$ANDROID_JAR" \
+            --manifest "$T/AndroidManifest.xml" \
+            -R "$RUNNER_TEMP/icons.zip" \
+            --min-sdk-version 30 --target-sdk-version 35 \
+            --version-code 1 --version-name ci --auto-add-overlay
+          "$AAPT2" dump badging "$RUNNER_TEMP/icons.apk" \
+            | grep -E "^(package|application-icon|application:)"
