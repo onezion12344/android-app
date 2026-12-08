@@ -129,7 +129,7 @@ files are bundled. Non-free entries are never played.
 | --- | --- | --- | --- | --- | --- |
 | iPhone / iPad (iOS 15+) | `ios/` | `just_audio` → AVPlayer / AVQueuePlayer | WAV in temp dir, looped by AVPlayer | `AVAudioSession.playback` + `.mixWithOthers`; `UIBackgroundModes=audio` added; Now Playing via `audio_service` | **No** — needs Xcode/macOS |
 | macOS 12+ | `macos/` | same AVFoundation path | same | playback continues when unfocused; media keys via `audio_service` | **No** — needs Xcode/macOS |
-| Web | `web/` | `just_audio_web` → HTML audio element | WAV bytes → Blob URL | Media Session API via `audio_service_web`; browser autoplay requires a user gesture (all controls are taps) | **No** — compile attempted; did not finish under emulation |
+| Web | `web/` | `just_audio_web` → HTML audio element | WAV bytes → Blob URL | Media Session API via `audio_service_web`; browser autoplay requires a user gesture (all controls are taps) | **Build yes** — release build on x86_64 Linux (GitHub Codespaces); browser runtime not tested |
 | Android (not targeted) | — | Media3/ExoPlayer in the existing app | — | fork never requests focus | — |
 
 Detailed differences, including what "background audio" actually requires on
@@ -235,38 +235,43 @@ committed list matches the 10-sound subset.
 
 ## Status
 
-### Verified in this environment
+### Verified
 
-This worktree runs on an **aarch64 Linux host**, and Flutter publishes no Linux
-arm64 SDK, so the official x86_64 Flutter 3.50.2 SDK was run through the host's
-qemu/binfmt emulation.
+The final build ran natively on an **x86_64 GitHub Codespace** (2 vCPU, Ubuntu
+22.04) with the official Flutter 3.50.2 / Dart 3.14.2 stable SDK. An earlier
+session ran the analyzer and tests with the same x86_64 SDK under qemu/binfmt
+on an aarch64 host; both runs agree.
 
 - `flutter analyze` — **No issues found**.
 - `flutter test` — **18 tests passed** (manifest parsing, free/premium
   filtering, asset-path consistency, noise/pad generators, WAV encoding).
-- `dart format` — clean.
+- `dart format --output=none --set-exit-if-changed lib test` — clean
+  (29 files, 0 changed).
+- `flutter build web --release --no-wasm-dry-run --no-web-resources-cdn` —
+  **succeeded** (dart2js 47.4 s). `build/web/` contains `index.html`,
+  `flutter_bootstrap.js`, `main.dart.js` (3,044,730 bytes, SHA-256
+  `a24adb1e…`) and all 20 bundled MP3 segments.
+- Serving `build/web` with `python3 -m http.server`: `/`, `main.dart.js`,
+  `flutter_bootstrap.js`, `manifest.json`, `AssetManifest.bin.json`, the
+  library manifest and a segment all returned **HTTP 200**.
 
 ### Not verified
 
-- **Web build and browser run.** `flutter build web --release
-  --no-wasm-dry-run --no-web-resources-cdn` was attempted. The release
-  JavaScript compile (dart2js under qemu) did not finish within the session's
-  time budget, so `build/web` never produced `main.dart.js` or `index.html`.
-  No browser screenshot, click-through, or runtime audio test was performed.
-  The analyzer is clean, so the blocker observed here is the emulated toolchain,
-  not a reported source error — but that is not the same as a successful build.
-- **iOS / iPadOS / macOS.** The runners are generated and committed, but no
-  macOS/Xcode host was available. Nothing was compiled or run for Apple
-  platforms.
+- **Browser runtime.** The build host had no Chromium/Chrome, so the app was
+  not loaded in a browser: no screenshot, click-through, play/pause or
+  audio-output test. Build integrity and static analysis are verified; the
+  DOM/audio runtime path is not.
+- **iOS / iPadOS / macOS.** The runners are generated and committed, but Apple
+  targets require macOS + Xcode (CocoaPods, signing), which was not available.
+  Nothing was compiled or run for Apple platforms.
 - **Background audio, audio focus/interruptions, device playback.** Configured
   (audio session category, `.mixWithOthers`, `UIBackgroundModes=audio`) but
   completely unverified on hardware.
 - **Runtime audio on any platform.** Only unit-level DSP and manifest tests ran;
   no sound was played back during this session.
 
-To verify the web target on a normal host, run the commands in
-[Build and run](#build-and-run); the release build should be a one-to-two minute
-job without emulation.
+To re-run the web check on any x86_64/arm64 host, use the commands in
+[Build and run](#build-and-run); the release build took 47 s on 2 vCPUs.
 
 ---
 
